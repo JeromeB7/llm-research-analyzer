@@ -1,0 +1,16 @@
+# Python virtual environment
+venv/
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Environment variables (keep secrets safe)
+.env
+
+# SQLite database
+*.db
+
+# Uploaded PDF files
+uploads/

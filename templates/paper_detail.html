@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ paper['title'] if paper['title'] and paper['title'] != 'Unknown Title' else paper['filename'] }} - Analyzer</title>
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --primary-color: #16213e;
+            --secondary-color: #0f3460;
+            --accent-color: #e94560;
+            --text-color: #dcdcdc;
+            --text-light: #a9a9a9;
+            --border-color: #2a3b5e;
+            --success-color: #27ae60;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 0; /* Changed */
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        .container { 
+            padding: 20px 40px; /* Changed */
+        }
+        .card {
+            background-color: var(--primary-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        h1, h2 { border-bottom: 2px solid var(--border-color); padding-bottom: 10px; margin-top: 0; color: #fff; }
+        h1 { font-size: 2.2em; text-align: center; border: none; margin-bottom: 30px; }
+        h2 { font-size: 1.8em; }
+        p { line-height: 1.6; color: var(--text-light); }
+        strong { color: var(--text-color); }
+        ul { list-style-type: disc; padding-left: 20px; color: var(--text-light); }
+        li { margin-bottom: 8px; }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            font-weight: 600;
+            color: var(--accent-color);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .back-link:hover { color: #ff5777; }
+        .message { padding: 15px; margin-bottom: 20px; border-radius: 8px; color: #fff; text-align: center; }
+        .success { background-color: var(--success-color); }
+        .error { background-color: #c0392b; }
+        details {
+            background-color: var(--secondary-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-top: 20px;
+            padding: 15px;
+        }
+        summary { cursor: pointer; font-weight: 600; color: var(--text-color); }
+        pre {
+            white-space: pre-wrap;
+            background-color: var(--bg-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            color: var(--text-light);
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="message {{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <h1>{{ paper['title'] if paper['title'] and paper['title'] != 'Unknown Title' else paper['filename'] }}</h1>
+            <p><strong>Authors:</strong> {{ paper['authors'] or 'Unknown Authors' }}</p>
+            <p><strong>Filename:</strong> {{ paper['filename'] }}</p>
+        </div>
+
+        <div class="card">
+            <h2>LLM-Generated Summary</h2>
+            <p>{{ paper['summary'] or 'Analysis not yet generated. This may take a moment on first view.' }}</p>
+        </div>
+
+        <div class="card">
+            <h2>Research Gap Analysis</h2>
+            <p><strong>Methodology:</strong><br>{{ paper['methodology'] or 'Not available' }}</p>
+            
+            <p><strong>Contributions:</strong></p>
+            <ul>
+                {% if paper['contributions'] and paper['contributions'] != 'Not found' %}
+                    {% for item in paper['contributions'].split(';') %}
+                        {% if item.strip() %}<li>{{ item.strip() }}</li>{% endif %}
+                    {% endfor %}
+                {% else %}
+                    <li>Not available</li>
+                {% endif %}
+            </ul>
+
+            <p><strong>Limitations:</strong></p>
+            <ul>
+                {% if paper['limitations'] and paper['limitations'] != 'Not found' %}
+                    {% for item in paper['limitations'].split(';') %}
+                        {% if item.strip() %}<li>{{ item.strip() }}</li>{% endif %}
+                    {% endfor %}
+                {% else %}
+                    <li>Not available</li>
+                {% endif %}
+            </ul>
+
+            <p><strong>Future Work:</strong></p>
+            <ul>
+                {% if paper['future_work'] and paper['future_work'] != 'Not found' %}
+                    {% for item in paper['future_work'].split(';') %}
+                         {% if item.strip() %}<li>{{ item.strip() }}</li>{% endif %}
+                    {% endfor %}
+                {% else %}
+                    <li>Not available</li>
+                {% endif %}
+            </ul>
+        </div>
+
+        <details>
+            <summary>Show Full Text</summary>
+            <pre>{{ paper['full_text'] or 'No full text available' }}</pre>
+        </details>
+
+        <a href="{{ url_for('index') }}" class="back-link">&larr; Back to Homepage</a>
+    </div>
+</body>
+</html>
+

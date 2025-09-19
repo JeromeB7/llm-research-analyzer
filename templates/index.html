@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Research Paper Analyzer</title>
+    <style>
+        :root {
+            --bg-color: #1a1a2e;
+            --primary-color: #16213e;
+            --secondary-color: #0f3460;
+            --accent-color: #e94560;
+            --text-color: #dcdcdc;
+            --text-light: #a9a9a9;
+            --border-color: #2a3b5e;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        .container { max-width: 800px; margin: 20px auto; }
+        header { text-align: center; margin-bottom: 40px; }
+        header h1 { font-size: 2.5em; color: #fff; text-shadow: 0 0 10px var(--accent-color); }
+        .card {
+            background-color: var(--primary-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        h2 { border-bottom: 2px solid var(--border-color); padding-bottom: 10px; margin-top: 0; color: #fff; }
+        input[type="file"], input[type="text"] {
+            width: calc(100% - 145px);
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            margin-right: 10px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input::placeholder { color: var(--text-light); }
+        input:focus { border-color: var(--accent-color); box-shadow: 0 0 8px var(--accent-color); outline: none; }
+        button {
+            padding: 12px 22px;
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        button:hover { background-color: #ff5777; transform: translateY(-2px); }
+        .paper-list ul { list-style: none; padding: 0; }
+        .paper-list li {
+            margin: 10px 0;
+            padding: 15px 20px;
+            background-color: var(--primary-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+        .paper-list li:hover { background-color: var(--secondary-color); }
+        .paper-list a { color: var(--text-color); text-decoration: none; font-weight: 500; }
+        .paper-list a:hover { color: var(--accent-color); }
+        .delete-btn {
+            background-color: #3e3e5b;
+            font-size: 0.9em;
+            padding: 6px 12px;
+        }
+        .delete-btn:hover { background-color: var(--accent-color); }
+        .message { padding: 15px; margin-bottom: 20px; border-radius: 8px; color: #fff; text-align: center; }
+        .success { background-color: #27ae60; }
+        .error { background-color: #c0392b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>LLM Research Paper Analyzer</h1>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <p class="message {{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="card">
+            <h2>Upload a New Research Paper</h2>
+            <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+                <input type="file" name="paper" accept=".pdf" required>
+                <button type="submit">Upload & Process</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Search Papers</h2>
+            <form action="{{ url_for('search') }}" method="get">
+                <input type="text" name="query" required placeholder="e.g., machine learning">
+                <button type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="paper-list">
+            <h2>Uploaded Papers</h2>
+            <ul>
+                {% for paper in papers %}
+                    <li>
+                        <a href="{{ url_for('paper_detail', paper_id=paper['id']) }}">
+                            {{ paper['title'] if paper['title'] and paper['title'] != 'Unknown Title' else paper['filename'] }}
+                        </a>
+                        <form action="{{ url_for('delete', paper_id=paper['id']) }}" method="post" onsubmit="return confirm('Are you sure you want to delete this paper?');">
+                            <button type="submit" class="delete-btn">Delete</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <p style="text-align: center; color: var(--text-light);">No papers have been uploaded yet.</p>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
+
